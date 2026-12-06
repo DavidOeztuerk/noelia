@@ -157,12 +157,17 @@ public abstract class RateLimitStoreConformance
     {
         var store = CreateStore();
         var key = NewKey();
-        var window = TimeSpan.FromMilliseconds(150);
+        // The window runs on the wall clock, so the second request has to land
+        // inside it. 150 ms was shorter than a cold Redis round trip on a busy
+        // CI runner, which let the second request through and failed the test.
+        // A full second leaves room for any runner; the wait below stays
+        // longer than the window, so the last assertion is exact either way.
+        var window = TimeSpan.FromSeconds(1);
 
         (await store.SlidingWindowIncrementAsync(key, limit: 1, window)).IsAllowed.Should().BeTrue();
         (await store.SlidingWindowIncrementAsync(key, limit: 1, window)).IsAllowed.Should().BeFalse();
 
-        await Task.Delay(window + TimeSpan.FromMilliseconds(150));
+        await Task.Delay(window + TimeSpan.FromMilliseconds(250));
 
         (await store.SlidingWindowIncrementAsync(key, limit: 1, window))
             .IsAllowed.Should().BeTrue("the earlier request left the window");
