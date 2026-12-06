@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 test-results/
 playwright-report/
 .monarch/local/
+
+# Monarch-Arbeitsdaten (lokal, enthalten Pfade des Rechners) – nie versionieren
+/.monarch/
